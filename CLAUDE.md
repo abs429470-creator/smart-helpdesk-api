@@ -1,0 +1,106 @@
+# CLAUDE.md — smart-helpdesk-api
+
+## 1. תיאור הפרויקט ומבנה השכבות
+
+שרת Node.js + Express לניהול קטגוריות ופניות תמיכה, בזיכרון, עם ארכיטקטורת שכבות,
+ולידציית Zod, ניהול שגיאות מרכזי ו-Swagger.
+
+זרימת השכבות:
+
+```
+routes ← controllers ← services ← repositories
+```
+
+לכל שכבה אחריות אחת בלבד. שני הישויות מנוהלות בזיכרון: המערכים ההתחלתיים מוגדרים
+בתוך שכבת ה-repositories בלבד. אין מסד נתונים.
+
+## 2. איסורים מוחלטים
+
+- אין `try/catch` בקונטרולרים. כל שגיאה נזרקת כ-`AppError` או כשל Zod, ונתפסת
+  ב-`errorHandler.js` בלבד.
+- אין לוגיקה עסקית בקונטרולרים (בדיקת קיום קטגוריה, בדיקת פניות משויכות וכו').
+- אין ולידציית מבנה בשכבת ה-Service — היא נעשית ב-Zod בלבד.
+- ולידציה עסקית נעשית ב-Service בלבד, בזריקת `AppError`:
+  1. ביצירת פנייה או בעדכון `categoryId` — `tickets.service` בודק מול
+     `categories.repository` שהקטגוריה קיימת.
+  2. מחיקת קטגוריה שיש לה פניות משויכות — נחסמת ב-`categories.service`.
+- אין גישה ישירה למערכי הנתונים מחוץ ל-repositories.
+
+## 3. שמות קבצים מדויקים
+
+השמות הבאים קבועים ולאורך כל הפרויקט יהיו זהים:
+
+```
+src/app.js
+src/server.js
+src/errors/AppError.js
+src/middlewares/errorHandler.js
+src/middlewares/validate.js
+src/schemas/categories.schema.js
+src/schemas/tickets.schema.js
+src/repositories/categories.repository.js
+src/repositories/tickets.repository.js
+src/services/categories.service.js
+src/services/tickets.service.js
+src/controllers/categories.controller.js
+src/controllers/tickets.controller.js
+src/routes/categories.routes.js
+src/routes/tickets.routes.js
+src/docs/openapi.json
+```
+
+הפרדה מלאה בין `app.js` ל-`server.js`: `app.js` מגדיר את האפליקציה, `server.js` מאזין ל-PORT.
+
+## 4. ישויות ושדות מדויקים
+
+- **category**: `id`, `name`, `description`
+- **ticket**: `id`, `title`, `description`, `categoryId`, `priority` (`low` | `medium` | `high`),
+  `status` (`open` | `in_progress` | `resolved`), `createdAt`
+
+- `id` ו-`createdAt` נוצרים בשרת; אסור לקבל אותם מהלקוח.
+- `status` נוצר תמיד כ-`open` בשרת ביצירת פנייה.
+- שדות שלא הוגדרו כאן — אסור להוסיף בלי אישור מפורש.
+
+חוקי השדות ב-Zod (שלב 5, מחייבים):
+
+- `name` — חובה, 2 עד 50 תווים.
+- `description` בקטגוריה — אופציונלי, עד 200 תווים.
+- `title` — לפחות 3 תווים.
+- `description` בפנייה — לפחות 10 תווים.
+- `categoryId` — מחרוזת לא ריקה.
+- `priority` — enum עם ברירת מחדל `medium`.
+- ב-PUT כל השדות אופציונליים כולל `status`, ונשלח לפחות שדה אחד.
+
+## 5. קודי סטטוס ומבנה תשובת שגיאה אחיד
+
+- `400` — קלט לא תקין.
+- `404` — משאב או נתיב שלא נמצא (כולל 404 כללי לניתוב לא קיים).
+- `409 Conflict` — מחיקת קטגוריה עם פניות משויכות, או קיום `categoryId` שאינו קיים ביצירת פנייה.
+
+כל תשובת שגיאה במבנה:
+
+```json
+{ "status": "error", "message": "...", "details": [...] }
+```
+
+`details` מופיע רק בשגיאות ולידציה.
+
+## 6. חוק סנכרון Swagger (מחייב)
+
+כל שינוי ב-schema או ב-route מחייב עדכון מיידי של `src/docs/openapi.json` באותו שלב,
+בלי שתשלח בקשה נפרדת. `openapi.json` יכלול לכל route את השדות, ערכי ה-enum ותשובות
+השגיאה `400`, `404` ו-`409`.
+
+## 7. כלל עבודה
+
+שלב אחד בכל פעם, בלי לכתוב קוד של שלבים עתידיים. בסוף כל שלב — רשימת הקבצים
+שנוצרו או שונו, ומשפט אחד על מה נשאר לאימות.
+
+### שאלות ביקורת בסיום הפרויקט
+
+1. האם קיים חוסר התאמה בין חוקי ה-Zod בקוד לבין `openapi.json`?
+2. האם נשארה לוגיקה עסקית בקונטרולרים או ולידציית מבנה ב-Services?
+
+### תנאי הגשה
+
+`node_modules` ו-`.env` ב-`.gitignore`, ותיעוד השלבים בתיקיית `ai-log/`.
