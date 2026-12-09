@@ -8,8 +8,12 @@ import { AppError } from '../errors/AppError.js';
  */
 
 function assertCategoryExists(categoryId) {
+  // 422: הגוף תקין תחבירית, אבל ה-categoryId אינו מצביע על קטגוריה קיימת
   if (!categoriesRepository.findById(categoryId)) {
-    throw new AppError(`Category with id '${categoryId}' not found`, 404);
+    throw new AppError(
+      `Category with id '${categoryId}' does not exist`,
+      422,
+    );
   }
 }
 
