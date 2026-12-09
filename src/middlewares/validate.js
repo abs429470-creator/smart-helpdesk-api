@@ -10,6 +10,18 @@ function toFieldName(path) {
 }
 
 /**
+ * ממיר שגיאה בודדת של Zod לאיבר details.
+ * unrecognized_keys: השדה הוא המפתחות המיותרים (מחוברים בפסיק),
+ * וההודעה נשארת זו של הסכמה — כדי שהודעות מותאמות לא יידרסו.
+ */
+function toDetail(issue) {
+  if (issue.code === 'unrecognized_keys') {
+    return { field: issue.keys.join(', '), message: issue.message };
+  }
+  return { field: toFieldName(issue.path), message: issue.message };
+}
+
+/**
  * Middleware ולידציה גנרי. מפעיל סכמת Zod על req.body.
  * בהצלחה — מחליף את req.body בנתונים המנוקים (כולל ברירות מחדל).
  * בכישלון — מעביר AppError(400) עם details בשדה/הודעה, לא מבנה Zod הגולמי.
@@ -19,10 +31,7 @@ export function validate(schema) {
     const result = schema.safeParse(req.body);
 
     if (!result.success) {
-      const details = result.error.issues.map((issue) => ({
-        field: toFieldName(issue.path),
-        message: issue.message,
-      }));
+      const details = result.error.issues.map(toDetail);
       return next(new AppError('Validation failed', 400, details));
     }
 

@@ -94,6 +94,20 @@ src/docs/openapi.json
 בלי שתשלח בקשה נפרדת. `openapi.json` יכלול לכל route את השדות, ערכי ה-enum ותשובות
 השגיאה `400`, `404` ו-`409`.
 
+כלל הסנכרון: כל שינוי ב-`src/routes/` או ב-`src/schemas/` מחייב עדכון מיידי של
+`src/docs/openapi.json` באותו שינוי — נתיב חדש, שדה חדש, שינוי enum, שינוי `required`
+או קוד סטטוס חדש. אין לסיים שינוי בקוד בלי לעדכן את הקובץ.
+
+| שינוי בקוד | עדכון חובה ב-`openapi.json` |
+|---|---|
+| נתיב/מתודה חדשים ב-`routes` | איבר ב-`paths` עם `tags`, `summary`, `operationId` ותשובות |
+| שדה חדש/שדה שהוסר בסכמת Zod | `properties` של הרכיב המתאים |
+| שינוי `min`/`max`/`minLength`/`maxLength` | האילוץ התואם ב-JSON Schema |
+| שינוי ערכי `enum` | מערך `enum` |
+| שינוי שדות חובה (`.optional`) | רשימת `required` |
+| `strictObject` / דחיית שדות | `additionalProperties: false` |
+| קוד סטטוס חדש שה-Service/Controllers מחזירים | תגובה מתאימה ב-`responses` |
+
 ## 7. כלל עבודה
 
 שלב אחד בכל פעם, בלי לכתוב קוד של שלבים עתידיים. בסוף כל שלב — רשימת הקבצים

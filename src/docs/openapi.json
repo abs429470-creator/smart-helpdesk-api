@@ -1,0 +1,438 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Smart Helpdesk API",
+    "version": "1.0.0",
+    "description": "API לניהול קטגוריות ופניות תמיכה, בזיכרון. ולידציית Zod, ניהול שגיאות מרכזי."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "tags": [
+    {
+      "name": "categories",
+      "description": "ניהול קטגוריות"
+    },
+    {
+      "name": "tickets",
+      "description": "ניהול פניות"
+    }
+  ],
+  "paths": {
+    "/categories": {
+      "get": {
+        "tags": ["categories"],
+        "summary": "קבלת כל הקטגוריות",
+        "operationId": "getAllCategories",
+        "responses": {
+          "200": {
+            "description": "רשימת הקטגוריות",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Category" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["categories"],
+        "summary": "יצירת קטגוריה",
+        "operationId": "createCategory",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CategoryInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "הקטגוריה נוצרה",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Category" }
+              }
+            }
+          },
+          "400": {
+            "description": "קלט לא תקין",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/categories/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "get": {
+        "tags": ["categories"],
+        "summary": "קבלת קטגוריה לפי id",
+        "operationId": "getCategoryById",
+        "responses": {
+          "200": {
+            "description": "הקטגוריה",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Category" }
+              }
+            }
+          },
+          "404": {
+            "description": "הקטגוריה לא נמצאה",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["categories"],
+        "summary": "עדכון קטגוריה",
+        "operationId": "updateCategory",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CategoryUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "הקטגוריה עודכנה",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Category" }
+              }
+            }
+          },
+          "400": {
+            "description": "קלט לא תקין",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "404": {
+            "description": "הקטגוריה לא נמצאה",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["categories"],
+        "summary": "מחיקת קטגוריה",
+        "operationId": "deleteCategory",
+        "responses": {
+          "204": {
+            "description": "הקטגוריה נמחקה"
+          },
+          "404": {
+            "description": "הקטגוריה לא נמצאה",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "409": {
+            "description": "לקטגוריה יש פניות משויכות",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tickets": {
+      "get": {
+        "tags": ["tickets"],
+        "summary": "קבלת כל הפניות",
+        "operationId": "getAllTickets",
+        "responses": {
+          "200": {
+            "description": "רשימת הפניות",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Ticket" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["tickets"],
+        "summary": "יצירת פנייה",
+        "operationId": "createTicket",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TicketInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "הפנייה נוצרה",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Ticket" }
+              }
+            }
+          },
+          "400": {
+            "description": "קלט לא תקין",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "404": {
+            "description": "הקטגוריה לא נמצאה",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tickets/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "get": {
+        "tags": ["tickets"],
+        "summary": "קבלת פנייה לפי id",
+        "operationId": "getTicketById",
+        "responses": {
+          "200": {
+            "description": "הפנייה",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Ticket" }
+              }
+            }
+          },
+          "404": {
+            "description": "הפנייה לא נמצאה",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["tickets"],
+        "summary": "עדכון פנייה",
+        "operationId": "updateTicket",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TicketUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "הפנייה עודכנה",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Ticket" }
+              }
+            }
+          },
+          "400": {
+            "description": "קלט לא תקין",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "404": {
+            "description": "הפנייה או הקטגוריה לא נמצאה",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["tickets"],
+        "summary": "מחיקת פנייה",
+        "operationId": "deleteTicket",
+        "responses": {
+          "204": {
+            "description": "הפנייה נמחקה"
+          },
+          "404": {
+            "description": "הפנייה לא נמצאה",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Category": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string", "minLength": 2, "maxLength": 50 },
+          "description": { "type": "string", "maxLength": 200 }
+        }
+      },
+      "CategoryInput": {
+        "type": "object",
+        "required": ["name"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 2, "maxLength": 50 },
+          "description": { "type": "string", "maxLength": 200 }
+        }
+      },
+      "CategoryUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 2, "maxLength": 50 },
+          "description": { "type": "string", "maxLength": 200 }
+        }
+      },
+      "Ticket": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "description",
+          "categoryId",
+          "priority",
+          "status",
+          "createdAt"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string", "minLength": 3 },
+          "description": { "type": "string", "minLength": 10 },
+          "categoryId": { "type": "string", "minLength": 1 },
+          "priority": {
+            "type": "string",
+            "enum": ["low", "medium", "high"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["open", "in_progress", "resolved"]
+          },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "TicketInput": {
+        "type": "object",
+        "required": ["title", "description", "categoryId"],
+        "additionalProperties": false,
+        "properties": {
+          "title": { "type": "string", "minLength": 3 },
+          "description": { "type": "string", "minLength": 10 },
+          "categoryId": { "type": "string", "minLength": 1 },
+          "priority": {
+            "type": "string",
+            "enum": ["low", "medium", "high"],
+            "default": "medium"
+          }
+        }
+      },
+      "TicketUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": { "type": "string", "minLength": 3 },
+          "description": { "type": "string", "minLength": 10 },
+          "categoryId": { "type": "string", "minLength": 1 },
+          "priority": {
+            "type": "string",
+            "enum": ["low", "medium", "high"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["open", "in_progress", "resolved"]
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["status", "message"],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "description": "קוד הסטטוס HTTP, זהה לקוד התשובה"
+          },
+          "message": { "type": "string" },
+          "details": {
+            "type": "array",
+            "description": "מופיע רק בשגיאות ולידציה",
+            "items": {
+              "type": "object",
+              "required": ["field", "message"],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "נתיב השדה, או 'body' לשגיאה ברמת הגוף כולו"
+                },
+                "message": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
