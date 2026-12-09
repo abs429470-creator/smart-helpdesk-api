@@ -4,9 +4,15 @@
  * ו-errorHandler הוא המקום היחיד שמתרגם אותה לתשובת JSON.
  */
 export class AppError extends Error {
-  constructor(message, statusCode) {
+  /**
+   * @param {string} message
+   * @param {number} statusCode
+   * @param {Array<{ field: string, message: string }>=} details פרטי שגיאות ולידציה בלבד
+   */
+  constructor(message, statusCode, details) {
     super(message);
     this.name = 'AppError';
     this.statusCode = statusCode;
+    this.details = details;
   }
 }

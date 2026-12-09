@@ -1,4 +1,5 @@
 import * as categoriesRepository from '../repositories/categories.repository.js';
+import * as ticketsRepository from '../repositories/tickets.repository.js';
 import { AppError } from '../errors/AppError.js';
 
 /**
@@ -36,7 +37,12 @@ export function remove(id) {
     throw new AppError(`Category with id '${id}' not found`, 404);
   }
 
-  // בדיקת פניות משויכות מול tickets.repository — תיווסף בשלב 4
+  if (ticketsRepository.countByCategoryId(id) > 0) {
+    throw new AppError(
+      `Category with id '${id}' has associated tickets and cannot be deleted`,
+      409,
+    );
+  }
 
   categoriesRepository.remove(id);
 }

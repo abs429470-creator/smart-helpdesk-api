@@ -11,12 +11,18 @@ export function errorHandler(err, req, res, next) {
     return next(err);
   }
 
-  // details יופיע רק בשגיאות ולידציה — שלב 5
   if (err instanceof AppError) {
-    return res.status(err.statusCode).json({
+    const body = {
       status: 'error',
       message: err.message,
-    });
+    };
+
+    // details מופיע רק כאשר נשלחו — כלומר בשגיאות ולידציה
+    if (err.details) {
+      body.details = err.details;
+    }
+
+    return res.status(err.statusCode).json(body);
   }
 
   // שגיאה לא צפויה — 500 עם הודעה כללית, בלי stack ובלי פרטים פנימיים
