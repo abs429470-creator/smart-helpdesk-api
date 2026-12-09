@@ -62,7 +62,7 @@
             }
           },
           "400": {
-            "description": "קלט לא תקין",
+            "description": "קלט לא תקין — שגיאת ולידציה או JSON פגום (Malformed JSON body)",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" }
@@ -126,7 +126,7 @@
             }
           },
           "400": {
-            "description": "קלט לא תקין",
+            "description": "קלט לא תקין — שגיאת ולידציה או JSON פגום (Malformed JSON body)",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" }
@@ -211,7 +211,7 @@
             }
           },
           "400": {
-            "description": "קלט לא תקין",
+            "description": "קלט לא תקין — שגיאת ולידציה או JSON פגום (Malformed JSON body)",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" }
@@ -283,7 +283,7 @@
             }
           },
           "400": {
-            "description": "קלט לא תקין",
+            "description": "קלט לא תקין — שגיאת ולידציה או JSON פגום (Malformed JSON body)",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" }

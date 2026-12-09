@@ -1,4 +1,6 @@
+import { ZodError } from 'zod';
 import { AppError } from '../errors/AppError.js';
+import { toDetail } from './validate.js';
 
 /**
  * Global Error Middleware — המקום היחיד שמנסח תשובת שגיאה.
@@ -23,6 +25,24 @@ export function errorHandler(err, req, res, next) {
     }
 
     return res.status(err.statusCode).json(body);
+  }
+
+  // ZodError שנזרק ישירות (parse ולא safeParse) — נקלט כאן כדי שלא ייפול ל-500
+  if (err instanceof ZodError) {
+    const details = err.issues.map(toDetail);
+    return res.status(400).json({
+      status: 400,
+      message: 'Validation failed',
+      details,
+    });
+  }
+
+  // שגיאת פרסור גוף הבקשה מ-express.json() — קלט לא תקין, 400
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      status: 400,
+      message: 'Malformed JSON body',
+    });
   }
 
   // שגיאה לא צפויה — 500 עם הודעה כללית, בלי stack ובלי פרטים פנימיים
