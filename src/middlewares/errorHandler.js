@@ -13,7 +13,7 @@ export function errorHandler(err, req, res, next) {
 
   if (err instanceof AppError) {
     const body = {
-      status: 'error',
+      status: err.statusCode,
       message: err.message,
     };
 
@@ -28,7 +28,7 @@ export function errorHandler(err, req, res, next) {
   // שגיאה לא צפויה — 500 עם הודעה כללית, בלי stack ובלי פרטים פנימיים
   console.error(err);
   return res.status(500).json({
-    status: 'error',
+    status: 500,
     message: 'Internal Server Error',
   });
 }

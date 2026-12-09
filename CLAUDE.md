@@ -80,10 +80,13 @@ src/docs/openapi.json
 כל תשובת שגיאה במבנה:
 
 ```json
-{ "status": "error", "message": "...", "details": [...] }
+{ "status": 400, "message": "...", "details": [...] }
 ```
 
-`details` מופיע רק בשגיאות ולידציה.
+`status` הוא המספר של קוד הסטטוס HTTP (תואם לשדה `statusCode` של `AppError`).
+`details` מופיע רק בשגיאות ולידציה, ומבנה כל איבר: `{ "field": "...", "message": "..." }`;
+`field` הוא נתיב השדה (`"name"`, `"priority"`), או `"body"` כאשר השגיאה היא ברמת
+הגוף כולו.
 
 ## 6. חוק סנכרון Swagger (מחייב)
 

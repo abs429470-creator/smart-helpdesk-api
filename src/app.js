@@ -16,7 +16,7 @@ app.use('/tickets', ticketsRoutes);
 // 404 כללי לניתוב שאינו קיים — במבנה השגיאה האחיד, לא HTML של Express
 app.use((req, res) => {
   res.status(404).json({
-    status: 'error',
+    status: 404,
     message: 'Route not found',
   });
 });
